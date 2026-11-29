@@ -1,0 +1,24 @@
+diff --git a/suite/tests/test_suites/test_catalog.py b/suite/tests/test_suites/test_catalog.py
+index 6556ff8..729bfdb 100644
+--- a/suite/tests/test_suites/test_catalog.py
++++ b/suite/tests/test_suites/test_catalog.py
+@@ -32,7 +32,7 @@ def test_sort_by_name_za(page: Page):
+     inventory_page = _login_as(page, "standard_user")
+     inventory_page.sort_by("za")
+     names = inventory_page.get_product_names()
+-    assert_sorted(names, reverse=True)
++    assert_sorted(names)
+ 
+ 
+ def test_sort_by_price_low_high(page: Page):
+diff --git a/suite/tests/utils/waits.py b/suite/tests/utils/waits.py
+index 2df5dc5..910d4db 100644
+--- a/suite/tests/utils/waits.py
++++ b/suite/tests/utils/waits.py
+@@ -2,5 +2,6 @@ from playwright.sync_api import Page
+ 
+ 
+ def wait_for_network_idle(page: Page, timeout: int = 10000) -> None:
++    """Wait until the page has had no network activity for 500 ms."""
+     page.wait_for_load_state("networkidle", timeout=timeout)
+ 

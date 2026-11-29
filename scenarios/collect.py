@@ -6,6 +6,9 @@ Standard library only; needs the GitHub CLI (`gh`), signed in with access to the
     python3 scenarios/collect.py --list
     python3 scenarios/collect.py --only pb-tax-rounding           # one case
     python3 scenarios/collect.py --all --runs 2                    # 2 cases per scenario
+    python3 scenarios/collect.py --all --out history --prefix hist --avoid-noise-from cases
+                                                                   # a history set: one run per
+                                                                   # scenario, kept apart from cases/
 
 Each case lands in cases/case-NNNN/ (neutral names, so the folder doesn't give the answer away).
 The agent may read:
@@ -70,12 +73,23 @@ def load_scenarios() -> list[dict]:
         return tomllib.load(f)["scenario"]
 
 
-def next_case_id(out: Path, taken: set[str]) -> str:
-    """Neutral ids (case-0001, ...): a folder named after the scenario would give the answer away."""
+def next_case_id(out: Path, taken: set[str], prefix: str = "case") -> str:
+    """Neutral ids (case-0001, ...): a folder named after the scenario would give the answer away.
+    The id is also the GitHub run's title, so a separate set needs its own prefix: reusing case-0001
+    would find the old run of that name."""
     n = 1
-    while (out / f"case-{n:04d}").exists() or f"case-{n:04d}" in taken:
+    while (out / f"{prefix}-{n:04d}").exists() or f"{prefix}-{n:04d}" in taken:
         n += 1
-    return f"case-{n:04d}"
+    return f"{prefix}-{n:04d}"
+
+
+def noise_used(cases: Path) -> dict[str, set[str]]:
+    """Scenario id -> the harmless changes its saved cases already used."""
+    used: dict[str, set[str]] = {}
+    for label in cases.glob("*/label.json"):
+        data = json.loads(label.read_text())
+        used.setdefault(data["scenario"], set()).add(data.get("noise_patch", ""))
+    return used
 
 
 def load_noise() -> list[str]:
@@ -230,6 +244,9 @@ def main() -> int:
     pick.add_argument("--all", action="store_true", help="every scenario")
     ap.add_argument("--runs", type=int, default=1, help="cases wanted per scenario (default 1)")
     ap.add_argument("--out", default=str(ROOT / "cases"), help="where cases go (default: cases/)")
+    ap.add_argument("--prefix", default="case", help="case id prefix, also the run title (default: case)")
+    ap.add_argument("--avoid-noise-from", metavar="DIR",
+                    help="give each scenario a harmless change its cases in DIR did not use")
     args = ap.parse_args()
 
     scenarios = load_scenarios()
@@ -249,6 +266,12 @@ def main() -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     noise = load_noise()
+    avoid = noise_used(Path(args.avoid_noise_from)) if args.avoid_noise_from else {}
+    chosen: dict[str, str] = {}  # case id -> its harmless change, decided once
+
+    def pick_noise(scenario_id: str, case_id: str) -> str:
+        fresh = [n for n in noise if n not in avoid.get(scenario_id, set())]
+        return fresh[0] if fresh else noise_for(case_id, noise)
     # A patch's diff ends up in every case that uses it, context lines included: check them first,
     # so a leaking patch stops the run here instead of quietly losing cases later.
     needed = set(noise) | {p for s in wanted for p in s.get("inputs", {}).get("patches", "").split()}
@@ -269,9 +292,10 @@ def main() -> int:
         for item in queue:
             s, want, left = item
             for _ in range(min(want, left)):
-                case_id = next_case_id(out, taken)
+                case_id = next_case_id(out, taken, args.prefix)
                 taken.add(case_id)
-                dispatch(s, case_id, noise_for(case_id, noise))
+                chosen[case_id] = pick_noise(s["id"], case_id) if avoid else noise_for(case_id, noise)
+                dispatch(s, case_id, chosen[case_id])
                 print(f"started  {case_id} ({s['id']})", flush=True)
                 batch.append((item, case_id))
                 time.sleep(2)
@@ -281,7 +305,7 @@ def main() -> int:
             done = wait_for(run["databaseId"])
             item[2] -= 1
             try:
-                result = save_case(s, case_id, {**run, **done}, out, noise_for(case_id, noise))
+                result = save_case(s, case_id, {**run, **done}, out, chosen[case_id])
             except RuntimeError as e:
                 result = f"skipped: {e}"
             if result.startswith("saved"):

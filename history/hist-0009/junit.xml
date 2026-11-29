@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="21" time="8.908" timestamp="2026-11-29T11:38:39.465702+00:00" hostname="runnervm3lb7s"><testcase classname="tests.test_suites.test_auth" name="test_login_success_standard_user[chromium]" time="0.781" /><testcase classname="tests.test_suites.test_auth" name="test_login_failure_invalid_credentials[chromium-scenario0]" time="0.247" /><testcase classname="tests.test_suites.test_auth" name="test_login_failure_invalid_credentials[chromium-scenario1]" time="0.242" /><testcase classname="tests.test_suites.test_auth" name="test_login_failure_invalid_credentials[chromium-scenario2]" time="0.253" /><testcase classname="tests.test_suites.test_auth" name="test_login_failure_invalid_credentials[chromium-scenario3]" time="0.227" /><testcase classname="tests.test_suites.test_auth" name="test_login_failure_invalid_credentials[chromium-scenario4]" time="0.286" /><testcase classname="tests.test_suites.test_auth" name="test_locked_out_user_behavior[chromium]" time="0.224" /><testcase classname="tests.test_suites.test_auth" name="test_logout_and_session_persistence[chromium]" time="0.388" /><testcase classname="tests.test_suites.test_cart" name="test_add_single_item_updates_cart_badge[chromium]" time="0.302"><failure message="AssertionError: Expected cart badge 1, got 0">page = &lt;Page url='http://127.0.0.1:8000/inventory.html'&gt;
+
+    def test_add_single_item_updates_cart_badge(page: Page):
+        inventory_page = _login_and_go_to_inventory(page)
+        first_item_name = inventory_page.get_product_names()[0]
+        inventory_page.add_to_cart(first_item_name)
+        count = inventory_page.get_cart_badge_count()
+&gt;       assert_cart_badge_count(count, 1)
+
+tests/test_suites/test_cart.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+actual = 0, expected = 1
+
+    def assert_cart_badge_count(actual: int, expected: int) -&gt; None:
+&gt;       assert actual == expected, f"Expected cart badge {expected}, got {actual}"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: Expected cart badge 1, got 0
+
+tests/utils/assertions.py:11: AssertionError</failure></testcase><testcase classname="tests.test_suites.test_cart" name="test_add_multiple_items_appear_in_cart[chromium]" time="0.441" /><testcase classname="tests.test_suites.test_cart" name="test_remove_item_updates_cart[chromium]" time="0.498" /><testcase classname="tests.test_suites.test_cart" name="test_cart_persists_across_navigation[chromium]" time="0.514" /><testcase classname="tests.test_suites.test_catalog" name="test_product_listing_loads_correctly[chromium]" time="0.292" /><testcase classname="tests.test_suites.test_catalog" name="test_sort_by_name_az[chromium]" time="0.305" /><testcase classname="tests.test_suites.test_catalog" name="test_sort_by_name_za[chromium]" time="0.302" /><testcase classname="tests.test_suites.test_catalog" name="test_sort_by_price_low_high[chromium]" time="0.296" /><testcase classname="tests.test_suites.test_catalog" name="test_sort_by_price_high_low[chromium]" time="0.301" /><testcase classname="tests.test_suites.test_checkout" name="test_complete_purchase_with_valid_details[chromium]" time="0.714" /><testcase classname="tests.test_suites.test_checkout" name="test_checkout_blocked_when_required_fields_missing[chromium]" time="0.602" /><testcase classname="tests.test_suites.test_checkout" name="test_order_summary_totals_are_correct[chromium]" time="0.623" /><testcase classname="tests.test_suites.test_checkout" name="test_confirmation_screen_content[chromium]" time="0.857" /></testsuite></testsuites>

@@ -1,0 +1,39 @@
+{
+  "case_id": "hist-0010",
+  "category": "flaky",
+  "root_cause": "Product page intermittently takes 35 s, past Playwright's 30 s timeout",
+  "scenario": "fl-slow-inventory",
+  "noise_patch": "noise-css",
+  "rerun_failures": 0,
+  "failing_tests": [
+    {
+      "test": "tests.test_suites.test_auth::test_login_success_standard_user[chromium]",
+      "kind": "failure",
+      "message": "playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#login-button\")\n    - locator resolved to <input type=\"submit\" value=\"Login\" id=\"login-button\" data-test=\"login-button\"/>\n  - attempting click action\n    - waiting for element to be visibl"
+    },
+    {
+      "test": "tests.test_suites.test_cart::test_remove_item_updates_cart[chromium]",
+      "kind": "failure",
+      "message": "playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#login-button\")\n    - locator resolved to <input type=\"submit\" value=\"Login\" id=\"login-button\" data-test=\"login-button\"/>\n  - attempting click action\n    - waiting for element to be visibl"
+    },
+    {
+      "test": "tests.test_suites.test_catalog::test_sort_by_name_za[chromium]",
+      "kind": "failure",
+      "message": "playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#login-button\")\n    - locator resolved to <input type=\"submit\" value=\"Login\" id=\"login-button\" data-test=\"login-button\"/>\n  - attempting click action\n    - waiting for element to be visibl"
+    },
+    {
+      "test": "tests.test_suites.test_checkout::test_order_summary_totals_are_correct[chromium]",
+      "kind": "failure",
+      "message": "playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#login-button\")\n    - locator resolved to <input type=\"submit\" value=\"Login\" id=\"login-button\" data-test=\"login-button\"/>\n  - attempting click action\n    - waiting for element to be visibl"
+    },
+    {
+      "test": "tests.test_suites.test_checkout::test_confirmation_screen_content[chromium]",
+      "kind": "failure",
+      "message": "playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#login-button\")\n    - locator resolved to <input type=\"submit\" value=\"Login\" id=\"login-button\" data-test=\"login-button\"/>\n  - attempting click action\n    - waiting for element to be visibl"
+    }
+  ],
+  "source": "injected",
+  "run_url": "https://github.com/asifmahbubnaeem/tfa-failure-lab/actions/runs/46258190464",
+  "collected_at": "2026-11-29T11:51:20Z",
+  "labelled_by": "construction (fault switch or patch)"
+}

@@ -1,0 +1,19 @@
+{
+  "case_id": "hist-0009",
+  "category": "flaky",
+  "root_cause": "Cart API intermittently returns HTTP 500, so different cart tests fail on different runs",
+  "scenario": "fl-cart-api-500",
+  "noise_patch": "noise-test-helper",
+  "rerun_failures": 1,
+  "failing_tests": [
+    {
+      "test": "tests.test_suites.test_cart::test_add_single_item_updates_cart_badge[chromium]",
+      "kind": "failure",
+      "message": "AssertionError: Expected cart badge 1, got 0"
+    }
+  ],
+  "source": "injected",
+  "run_url": "https://github.com/asifmahbubnaeem/tfa-failure-lab/actions/runs/46258185086",
+  "collected_at": "2026-11-29T11:51:02Z",
+  "labelled_by": "construction (fault switch or patch)"
+}

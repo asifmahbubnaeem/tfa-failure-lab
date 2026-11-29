@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.764" timestamp="2026-11-29T11:38:48.984792+00:00" hostname="runnervm3lb7s"><testcase classname="tests.test_suites.test_cart" name="test_add_single_item_updates_cart_badge[chromium]" time="0.631"><failure message="AssertionError: Expected cart badge 1, got 0">page = &lt;Page url='http://127.0.0.1:8000/inventory.html'&gt;
+
+    def test_add_single_item_updates_cart_badge(page: Page):
+        inventory_page = _login_and_go_to_inventory(page)
+        first_item_name = inventory_page.get_product_names()[0]
+        inventory_page.add_to_cart(first_item_name)
+        count = inventory_page.get_cart_badge_count()
+&gt;       assert_cart_badge_count(count, 1)
+
+tests/test_suites/test_cart.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+actual = 0, expected = 1
+
+    def assert_cart_badge_count(actual: int, expected: int) -&gt; None:
+&gt;       assert actual == expected, f"Expected cart badge {expected}, got {actual}"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: Expected cart badge 1, got 0
+
+tests/utils/assertions.py:11: AssertionError</failure></testcase></testsuite></testsuites>

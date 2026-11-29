@@ -1,0 +1,25 @@
+diff --git a/shop/static/shop.js b/shop/static/shop.js
+index ff47b42..5c6db8c 100644
+--- a/shop/static/shop.js
++++ b/shop/static/shop.js
+@@ -52,7 +52,8 @@ function removeFromCartPage(button) {
+ function sortItems(mode) {
+   const list = document.querySelector(".inventory_list");
+   const items = Array.from(list.querySelectorAll(".inventory_item"));
+-  const priceKey = (el) => parseFloat(el.dataset.price);
++  // Read the price as shown, so the sort matches what the customer sees.
++  const priceKey = (el) => el.querySelector(".inventory_item_price").textContent.trim();
+   const cmp = {
+     az: (a, b) => a.dataset.name.localeCompare(b.dataset.name),
+     za: (a, b) => b.dataset.name.localeCompare(a.dataset.name),
+diff --git a/suite/tests/utils/waits.py b/suite/tests/utils/waits.py
+index 2df5dc5..910d4db 100644
+--- a/suite/tests/utils/waits.py
++++ b/suite/tests/utils/waits.py
+@@ -2,5 +2,6 @@ from playwright.sync_api import Page
+ 
+ 
+ def wait_for_network_idle(page: Page, timeout: int = 10000) -> None:
++    """Wait until the page has had no network activity for 500 ms."""
+     page.wait_for_load_state("networkidle", timeout=timeout)
+ 

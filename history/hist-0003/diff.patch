@@ -1,0 +1,24 @@
+diff --git a/shop/db.py b/shop/db.py
+index b171d8e..d371933 100644
+--- a/shop/db.py
++++ b/shop/db.py
+@@ -85,7 +85,7 @@ def remove_from_cart(cart_id: str, slug: str) -> None:
+     with connect() as conn:
+         conn.execute(
+             "DELETE FROM cart_items WHERE cart_id = %s "
+-            "AND product_id = (SELECT id FROM products WHERE slug = %s)",
++            "AND product_id = (SELECT id FROM products WHERE name = %s)",
+             (cart_id, slug),
+         )
+ 
+diff --git a/suite/tests/utils/waits.py b/suite/tests/utils/waits.py
+index 2df5dc5..910d4db 100644
+--- a/suite/tests/utils/waits.py
++++ b/suite/tests/utils/waits.py
+@@ -2,5 +2,6 @@ from playwright.sync_api import Page
+ 
+ 
+ def wait_for_network_idle(page: Page, timeout: int = 10000) -> None:
++    """Wait until the page has had no network activity for 500 ms."""
+     page.wait_for_load_state("networkidle", timeout=timeout)
+ 
