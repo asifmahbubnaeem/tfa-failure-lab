@@ -4,7 +4,8 @@ run-name: ${{ inputs.case_id || github.event.head_commit.message || 'e2e' }}
 # Runs the Lab Shop e2e suite. On push it runs clean (no faults) and must pass.
 # Run it by hand ("Run workflow") to break things on purpose: `patches` applies code changes from
 # scenarios/patches/, `faults` switches on intermittent problems (see shop/runtime.py).
-# When tests fail, the failed ones are rerun once and that result is saved too.
+# When tests fail, the failed ones are rerun once and that result is saved too. On a pull request
+# (or a manual run with `analyze`), Test Failure Analyzer then says why the run failed.
 
 on:
   push:
@@ -32,6 +33,10 @@ on:
         description: "Label for this run (used by scenarios/collect.py to find it)"
         required: false
         default: ""
+      analyze:
+        description: "If tests fail, run Test Failure Analyzer on the failure (takes ~20-30 min)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -132,7 +137,8 @@ jobs:
       - name: Run e2e suite
         id: e2e
         working-directory: suite
-        run: python -m pytest --junitxml=reports/junit.xml
+        shell: bash  # pipefail: the step fails when pytest fails, not tee
+        run: mkdir -p reports && python -m pytest --junitxml=reports/junit.xml 2>&1 | tee reports/test_log.txt
 
       - name: Rerun failed tests
         if: failure() && steps.e2e.outcome == 'failure'
@@ -147,8 +153,37 @@ jobs:
           path: |
             suite/reports/junit.xml
             suite/reports/rerun.xml
+            suite/reports/test_log.txt
             extra/
             suite/reports/html/
             suite/reports/screenshots/
             shop.log
           if-no-files-found: ignore
+
+  # Why did it fail? Runs only after a failure, on pull requests and pushes, or when asked for
+  # (scenario runs from collect.py don't ask, so collecting cases stays fast).
+  analyze:
+    needs: e2e
+    if: >-
+      failure() && needs.e2e.result == 'failure' &&
+      (github.event_name != 'workflow_dispatch' || inputs.analyze)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4  # for history/: resolved past failures
+      - uses: actions/download-artifact@v4
+        with:
+          name: e2e-reports
+          path: run
+      - uses: asifmahbubnaeem/test-failure-analyzer@main
+        with:
+          junit: run/suite/reports/junit.xml
+          rerun: run/suite/reports/rerun.xml
+          test-log: run/suite/reports/test_log.txt
+          app-log: run/shop.log
+          diff: run/extra/diff.patch
+          source: run/extra/source
+          history: history
