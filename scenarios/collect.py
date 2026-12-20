@@ -114,19 +114,21 @@ def dispatch(scenario: dict, case_id: str, noise_patch: str) -> None:
     gh(*args)
 
 
-def find_run(case_id: str, timeout_s: int = 120) -> dict:
-    """The run whose title is the case id (the workflow's run-name)."""
+def find_run(case_id: str, timeout_s: int = 300, since: str = "") -> dict:
+    """The newest run whose title is the case id (the workflow's run-name), started at or after
+    `since` (ISO time) when given, so an older collection's run of the same id is never taken."""
     deadline = time.time() + timeout_s
-    while time.time() < deadline:
+    while True:
         runs = json.loads(
             gh("run", "list", "-R", REPO, "--workflow", WORKFLOW, "--event", "workflow_dispatch",
-               "--limit", "50", "--json", "databaseId,displayTitle,status,conclusion,url")
+               "--limit", "200", "--json", "databaseId,displayTitle,status,conclusion,url,createdAt")
         )
-        for run in runs:
-            if run["displayTitle"] == case_id:
+        for run in runs:  # newest first
+            if run["displayTitle"] == case_id and run.get("createdAt", "") >= since:
                 return run
-        time.sleep(5)
-    raise RuntimeError(f"run for {case_id} did not appear within {timeout_s}s")
+        if time.time() >= deadline:
+            raise RuntimeError(f"run for {case_id} did not appear within {timeout_s}s")
+        time.sleep(10)
 
 
 def wait_for(run_id: int, timeout_s: int = 1800) -> dict:
@@ -249,6 +251,9 @@ def main() -> int:
     ap.add_argument("--runs", type=int, default=1, help="cases wanted per scenario (default 1)")
     ap.add_argument("--out", default=str(ROOT / "cases"), help="where cases go (default: cases/)")
     ap.add_argument("--prefix", default="case", help="case id prefix, also the run title (default: case)")
+    ap.add_argument("--collect-only", metavar="SINCE",
+                    help="start nothing: save the runs already started since this time (ISO, e.g. "
+                    "2026-12-20T18:00:00Z) for the case ids this command would use that are missing in --out")
     ap.add_argument("--avoid-noise-from", metavar="DIR",
                     help="give each scenario a harmless change its cases in DIR did not use")
     args = ap.parse_args()
@@ -289,8 +294,27 @@ def main() -> int:
         except RuntimeError as e:
             print(e, file=sys.stderr)
             return 1
+    if args.collect_only:
+        planned, n = [], 0
+        for s in wanted:
+            for _ in range(args.runs):
+                n += 1
+                planned.append((s, f"{args.prefix}-{n:04d}"))
+        for s, case_id in planned:
+            if (out / case_id).exists():
+                continue
+            try:
+                run = find_run(case_id, timeout_s=0, since=args.collect_only)
+                done = wait_for(run["databaseId"])
+                result = save_case(s, case_id, {**run, **done}, out,
+                                   pick_noise(s["id"], case_id) if avoid else noise_for(case_id, noise))
+            except RuntimeError as e:
+                result = f"not saved: {e}"
+            print(f"{case_id} ({s['id']}): {result}", flush=True)
+        return 0
     # Work queue: (scenario, cases still wanted, attempts left).
     queue = [[s, args.runs, s.get("attempts", 1) * args.runs] for s in wanted]
+    started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     while any(want > 0 and left > 0 for _, want, left in queue):
         batch, taken = [], set()
         for item in queue:
@@ -305,13 +329,14 @@ def main() -> int:
                 time.sleep(2)
         for item, case_id in batch:
             s = item[0]
-            run = find_run(case_id)
-            done = wait_for(run["databaseId"])
             item[2] -= 1
             try:
+                run = find_run(case_id, since=started)
+                done = wait_for(run["databaseId"])
                 result = save_case(s, case_id, {**run, **done}, out, chosen[case_id])
             except RuntimeError as e:
                 result = f"skipped: {e}"
+                done = {"url": ""}
             if result.startswith("saved"):
                 item[1] -= 1
             print(f"finished {case_id} ({s['id']}): {result}  {done['url']}", flush=True)
