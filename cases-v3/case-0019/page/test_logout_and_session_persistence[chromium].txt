@@ -1,0 +1,13 @@
+URL: http://127.0.0.1:8000/
+Title: Lab Shop
+
+Visible text:
+Lab Shop
+Sign in
+
+Lab accounts: standard_user, locked_out_user (password: lab_password)
+
+Visible form fields:
+username = (empty)
+password = (empty)
+login-button = "Login"

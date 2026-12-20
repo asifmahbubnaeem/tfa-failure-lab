@@ -1,0 +1,13 @@
+URL: http://127.0.0.1:8000/checkout-complete.html
+Title: Lab Shop
+
+Visible text:
+Lab Shop
+Menu
+Cart
+Thank you for your order!
+Order #3 is confirmed and on its way.
+Back to products
+
+Visible form fields:
+(none)

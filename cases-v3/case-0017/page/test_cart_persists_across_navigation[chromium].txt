@@ -1,0 +1,13 @@
+URL: http://127.0.0.1:8000/cart.html
+Title: Lab Shop
+
+Visible text:
+Lab Shop
+Menu
+Cart
+Your cart
+Continue shopping
+Checkout
+
+Visible form fields:
+(none)

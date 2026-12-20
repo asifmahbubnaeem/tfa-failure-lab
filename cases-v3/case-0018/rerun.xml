@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="32.359" timestamp="2026-12-20T18:28:50.254766+00:00" hostname="ip-10-0-139-33"><testcase classname="tests.test_suites.test_cart" name="test_add_single_item_updates_cart_badge[chromium]" time="0.542"><failure message="AssertionError: Expected cart badge 1, got 0">page = &lt;Page url='http://127.0.0.1:8000/inventory.html'&gt;
+
+    def test_add_single_item_updates_cart_badge(page: Page):
+        inventory_page = _login_and_go_to_inventory(page)
+        first_item_name = inventory_page.get_product_names()[0]
+        inventory_page.add_to_cart(first_item_name)
+        count = inventory_page.get_cart_badge_count()
+&gt;       assert_cart_badge_count(count, 1)
+
+tests/test_suites/test_cart.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+actual = 0, expected = 1
+
+    def assert_cart_badge_count(actual: int, expected: int) -&gt; None:
+&gt;       assert actual == expected, f"Expected cart badge {expected}, got {actual}"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: Expected cart badge 1, got 0
+
+tests/utils/assertions.py:11: AssertionError</failure></testcase><testcase classname="tests.test_suites.test_cart" name="test_remove_item_updates_cart[chromium]" time="30.385"><failure message="playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.&#10;Call log:&#10;  - waiting for locator(&quot;.cart_item&quot;).filter(has_text=&quot;Canvas Tote Bag&quot;).locator(&quot;button[data-test^='remove-']&quot;)">page = &lt;Page url='http://127.0.0.1:8000/cart.html'&gt;
+
+    def test_remove_item_updates_cart(page: Page):
+        inventory_page = _login_and_go_to_inventory(page)
+        names = inventory_page.get_product_names()[:2]
+        for name in names:
+            inventory_page.add_to_cart(name)
+        inventory_page.open_cart()
+        cart_page = CartPage(page)
+&gt;       cart_page.remove_item(names[0])
+
+tests/test_suites/test_cart.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/pages/cart_page.py:22: in remove_item
+    item.locator(self.REMOVE_BUTTON).click()
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/sync_api/_generated.py:11227: in click
+    self._sync(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/locator.py:224: in click
+    return await self._frame.click(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py:575: in click
+    return await self._channel.click(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:394: in finish
+    raise e from None
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:353: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;playwright._impl.utils.zones.Zone object at 0x7fb5e9136000&gt;
+func = &lt;function ChannelOwner._wrap_api_call.&lt;locals&gt;.finish.&lt;locals&gt;.&lt;lambda&gt; at 0x7fb5e9166a20&gt;
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -&gt; R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+&gt;           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator(".cart_item").filter(has_text="Canvas Tote Bag").locator("button[data-test^='remove-']")
+
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError</failure></testcase><testcase classname="tests.test_suites.test_cart" name="test_cart_persists_across_navigation[chromium]" time="0.485" /><testcase classname="tests.test_suites.test_checkout" name="test_order_summary_totals_are_correct[chromium]" time="0.637" /></testsuite></testsuites>

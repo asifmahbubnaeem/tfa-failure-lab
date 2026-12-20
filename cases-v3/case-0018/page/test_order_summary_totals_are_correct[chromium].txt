@@ -1,0 +1,16 @@
+URL: http://127.0.0.1:8000/checkout-step-two.html
+Title: Lab Shop
+
+Visible text:
+Lab Shop
+Menu
+Cart
+Checkout: overview
+Item total: $0.00
+Tax: $0.00
+Total: $0.00
+Finish
+Lab Shop · prices include no shipping
+
+Visible form fields:
+(none)

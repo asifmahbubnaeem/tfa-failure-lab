@@ -1,0 +1,19 @@
+URL: http://127.0.0.1:8000/checkout-step-two.html
+Title: Lab Shop
+
+Visible text:
+Lab Shop
+Menu
+Cart 2
+Checkout: overview
+Canvas Tote Bag
+$15.99
+Desk Lamp
+$34.50
+Item total: $50.49
+Tax: $4.04
+Total: $54.53
+Finish
+
+Visible form fields:
+(none)

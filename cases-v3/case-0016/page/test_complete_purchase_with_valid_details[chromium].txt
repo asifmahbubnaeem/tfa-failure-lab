@@ -1,0 +1,14 @@
+URL: http://127.0.0.1:8000/
+Title: Lab Shop
+
+Visible text:
+Lab Shop
+Sign in
+Error: Invalid username or password.
+
+Lab accounts: standard_user, locked_out_user (password: lab_password)
+
+Visible form fields:
+username = "standard_user"
+password = (empty)
+login-button = "Login"

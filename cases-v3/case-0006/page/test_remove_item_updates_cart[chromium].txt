@@ -1,0 +1,20 @@
+URL: http://127.0.0.1:8000/cart.html
+Title: Lab Shop
+
+Visible text:
+Lab Shop
+Menu
+Cart 2
+Your cart
+Canvas Tote Bag
+$15.99
+Remove
+Desk Lamp
+$34.50
+Remove
+Continue shopping
+Checkout
+Lab Shop · prices include no shipping
+
+Visible form fields:
+(none)

@@ -1,0 +1,40 @@
+URL: http://127.0.0.1:8000/inventory.html
+Title: Lab Shop
+
+Visible text:
+Lab Shop
+Menu
+Cart
+Products
+Name (A to Z)
+Name (Z to A)
+Price (low to high)
+Price (high to low)
+Trail Water Bottle
+Insulated steel bottle, keeps water cold for a day.
+$12.49
+Add to cart
+Canvas Tote Bag
+Heavy canvas tote with an inside pocket.
+$15.99
+Add to cart
+Wireless Mouse
+Quiet clicks, two-month battery.
+$24.99
+Add to cart
+Desk Lamp
+Warm LED lamp with a dimmer.
+$34.50
+Add to cart
+Mechanical Keyboard
+Tactile switches and a detachable cable.
+$79.00
+Add to cart
+Notebook Set
+Three dotted notebooks for test plans and scribbles.
+$9.99
+Add to cart
+Lab Shop · prices include no shipping
+
+Visible form fields:
+product_sort_container = "lohi"

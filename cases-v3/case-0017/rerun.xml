@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="1.622" timestamp="2026-12-20T18:36:46.577151+00:00" hostname="runnervmee2he"><testcase classname="tests.test_suites.test_cart" name="test_remove_item_updates_cart[chromium]" time="0.895"><failure message="AssertionError: assert 'Canvas Tote Bag' not in ['Canvas Tote Bag']">page = &lt;Page url='http://127.0.0.1:8000/cart.html'&gt;
+
+    def test_remove_item_updates_cart(page: Page):
+        inventory_page = _login_and_go_to_inventory(page)
+        names = inventory_page.get_product_names()[:2]
+        for name in names:
+            inventory_page.add_to_cart(name)
+        inventory_page.open_cart()
+        cart_page = CartPage(page)
+        cart_page.remove_item(names[0])
+        remaining = cart_page.get_cart_items()
+&gt;       assert names[0] not in remaining
+E       AssertionError: assert 'Canvas Tote Bag' not in ['Canvas Tote Bag']
+
+tests/test_suites/test_cart.py:45: AssertionError</failure></testcase><testcase classname="tests.test_suites.test_cart" name="test_cart_persists_across_navigation[chromium]" time="0.636" /></testsuite></testsuites>
