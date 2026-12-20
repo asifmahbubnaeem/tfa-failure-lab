@@ -18,6 +18,7 @@ The agent may read:
     shop.log       the application's own log
     diff.patch     what changed in this run, like the diff of a commit
     source/        the test code and shop code as they were tested
+    page/          per failed test, what the page showed when it failed (text, form fields)
 The agent never reads:
     label.json     category and root cause, plus run details
 
@@ -209,6 +210,9 @@ def save_case(scenario: dict, case_id: str, run: dict, out: Path, noise_patch: s
         for f in sorted(source.rglob("*")):
             if f.is_file():
                 texts[f"source/{f.relative_to(source)}"] = f.read_text(errors="replace")
+        # What each failed test's page showed when it failed (suite/tests/conftest.py dump_page).
+        for f in sorted(tmp.rglob("page_dumps/*.txt")):
+            texts[f"page/{f.name}"] = f.read_text(errors="replace")
         for name, text in texts.items():
             check_no_leak(name, text)
 

@@ -87,3 +87,40 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
         file_path = screenshots_dir / f"{item.name}.png"
         page.screenshot(path=str(file_path), full_page=True)
         print(f"\n[screenshot] Failure screenshot saved: {file_path.resolve()}\n", flush=True)
+        dump_page(page, Path("reports/page_dumps") / f"{item.name}.txt")
+
+
+# What the page showed when a test failed, as text a reader (or a triage tool) can use: "the
+# form is there, its fields are empty, no error message is on screen" is a fact here, where a
+# timeout message only says what never appeared. Password fields are masked.
+_FIELDS_JS = """els => els.filter(e => e.offsetParent !== null).map(e => {
+  const name = e.getAttribute('data-test') || e.name || e.id || e.type;
+  const value = e.type === 'password' ? (e.value ? '(' + e.value.length + ' characters, hidden)' : '(empty)')
+                                      : (e.value === '' ? '(empty)' : JSON.stringify(e.value));
+  return name + ' = ' + value;
+})"""
+PAGE_DUMP_CAP = 3000
+
+
+def dump_page(page: Page, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = []
+    try:
+        lines.append(f"URL: {page.url}")
+        lines.append(f"Title: {page.title()}")
+    except Exception as e:  # the page may be closed or navigating
+        lines.append(f"(page not readable: {type(e).__name__})")
+    try:
+        text = page.locator("body").inner_text(timeout=2000).strip()
+        if len(text) > PAGE_DUMP_CAP:
+            text = text[:PAGE_DUMP_CAP] + "\n... (cut)"
+        lines += ["", "Visible text:", text or "(none)"]
+    except Exception as e:
+        lines += ["", f"Visible text: (not readable: {type(e).__name__})"]
+    try:
+        fields = page.eval_on_selector_all("input, select, textarea", _FIELDS_JS)
+        lines += ["", "Visible form fields:", *(fields or ["(none)"])]
+    except Exception as e:
+        lines += ["", f"Visible form fields: (not readable: {type(e).__name__})"]
+    path.write_text("\n".join(lines) + "\n")
+    print(f"[page dump] {path.resolve()}", flush=True)
