@@ -254,6 +254,9 @@ def main() -> int:
     ap.add_argument("--collect-only", metavar="SINCE",
                     help="start nothing: save the runs already started since this time (ISO, e.g. "
                     "2026-12-20T18:00:00Z) for the case ids this command would use that are missing in --out")
+    ap.add_argument("--start-missing", action="store_true",
+                    help="with --collect-only: start a run again for a case whose run never appeared "
+                    "(GitHub can drop a dispatch when many arrive at once)")
     ap.add_argument("--avoid-noise-from", metavar="DIR",
                     help="give each scenario a harmless change its cases in DIR did not use")
     args = ap.parse_args()
@@ -303,11 +306,19 @@ def main() -> int:
         for s, case_id in planned:
             if (out / case_id).exists():
                 continue
+            noise_patch = pick_noise(s["id"], case_id) if avoid else noise_for(case_id, noise)
             try:
-                run = find_run(case_id, timeout_s=0, since=args.collect_only)
+                try:
+                    run = find_run(case_id, timeout_s=0, since=args.collect_only)
+                except RuntimeError:
+                    if not args.start_missing:
+                        raise
+                    again = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                    dispatch(s, case_id, noise_patch)
+                    print(f"{case_id} ({s['id']}): its run never appeared; started it again", flush=True)
+                    run = find_run(case_id, since=again)
                 done = wait_for(run["databaseId"])
-                result = save_case(s, case_id, {**run, **done}, out,
-                                   pick_noise(s["id"], case_id) if avoid else noise_for(case_id, noise))
+                result = save_case(s, case_id, {**run, **done}, out, noise_patch)
             except RuntimeError as e:
                 result = f"not saved: {e}"
             print(f"{case_id} ({s['id']}): {result}", flush=True)
