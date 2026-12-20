@@ -157,6 +157,7 @@ jobs:
             extra/
             suite/reports/html/
             suite/reports/screenshots/
+            suite/reports/page_dumps/
             shop.log
           if-no-files-found: ignore
 
@@ -186,4 +187,5 @@ jobs:
           app-log: run/shop.log
           diff: run/extra/diff.patch
           source: run/extra/source
+          page-dumps: run/suite/reports/page_dumps
           history: history
